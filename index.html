@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#241812" />
+  <meta name="description" content="Café Matruska — Por el gusto de un buen café. Menú interactivo en 3D." />
+  <link rel="icon" type="image/png" href="logo-cafe-matruska.png" />
+  <link rel="apple-touch-icon" href="logo-cafe-matruska.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Café Matruska — Menú 3D</title>
+  <style>
+    :root {
+      --bg-1: #1e1510;
+      --bg-2: #2f2018;
+      --surface: rgba(255, 248, 238, 0.08);
+      --surface-border: rgba(255, 236, 212, 0.16);
+      --text: #fff8f0;
+      --muted: rgba(255, 240, 224, 0.72);
+      --accent: #f59e0b;
+      --accent-dark: #241812;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(168, 85, 247, 0.12), transparent 46%),
+        linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 232, 204, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .milk-banner {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Controls row */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 999px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .tab-btn.is-active {
+      background: var(--text);
+      color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view-btn {
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+    .view-btn.is-active {
+      background: var(--accent);
+      color: #1f140d;
+      border-color: var(--accent);
+    }
+
+    .counter {
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* 3D Carousel */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-3d {
+      perspective: 1150px;
+      perspective-origin: 50% 48%;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .carousel-3d {
+      position: relative;
+      height: 368px;
+      transform-style: preserve-3d;
+    }
+
+    .card-slot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 266px;
+      height: 334px;
+      margin-left: -133px;
+      margin-top: -167px;
+      transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.4s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-tilt {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-flipper.is-flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 24px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.36);
+    }
+
+    .card-back { transform: rotateY(180deg); }
+
+    .glow-orb {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 70%);
+      top: -42px;
+      right: -42px;
+      pointer-events: none;
+    }
+
+    .layer-pop { transform: translateZ(30px); }
+    .layer-pop-sm { transform: translateZ(14px); }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .size {
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    .icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .icon-wrap svg {
+      width: 138px;
+      height: 118px;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.26));
+    }
+
+    .card-info {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .price-pill {
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 9px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.26);
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .back-body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.74);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .intensity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dot-meter {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .dot-meter span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+    }
+
+    .back-foot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.82rem;
+    }
+
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 24px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.3), transparent 58%);
+    }
+    .card-slot.is-active:hover .card-sheen { opacity: 1; }
+
+    /* Nav controls */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .nav-btn:active { transform: scale(0.95); }
+
+    .dots-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dot {
+      height: 8px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Grid / list view */
+    .grid-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-card {
+      border-radius: 20px;
+      padding: 16px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .mini-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.9);
+      position: relative;
+    }
+
+    .mini-meta {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
+      position: relative;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-border);
+      margin-top: auto;
+    }
+
+    /* Animations */
+    @keyframes steamRise {
+      0% { transform: translateY(4px) scaleX(0.95); opacity: 0; }
+      35% { opacity: 0.85; }
+      100% { transform: translateY(-10px) scaleX(1.08); opacity: 0; }
+    }
+    .steam-line { animation: steamRise 2.4s ease-in-out infinite; transform-origin: center bottom; }
+    .steam-2 { animation-delay: 0.7s; }
+    .steam-3 { animation-delay: 1.4s; }
+
+    @keyframes iceFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(4deg); }
+    }
+    .ice-float { animation: iceFloat 3s ease-in-out infinite; transform-origin: center; }
+    .ice-2 { animation-delay: 0.9s; }
+
+    @media (max-width: 520px) {
+      .brand { gap: 10px; }
+      .logo { width: 56px; height: 56px; }
+      .brand-text h1 { font-size: 1.3rem; }
+      .controls-bar { justify-content: center; }
+      .card-slot {
+        width: 244px;
+        height: 320px;
+        margin-left: -122px;
+        margin-top: -160px;
+      }
+      .carousel-3d { height: 348px; }
+      .nav-btn { padding: 8px 12px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="logo-cafe-matruska.png" alt="Logo Café Matruska" class="logo" />
+        <div class="brand-text">
+          <h1>Café Matruska</h1>
+          <p>Por el gusto de un buen café</p>
+        </div>
+      </div>
+      <div class="milk-banner">Leches disponibles: Entera · Deslactosada · Almendra</div>
+    </header>
+
+    <section class="controls-bar">
+      <nav class="tabs" role="tablist" aria-label="Categorías del menú">
+        <button class="tab-btn is-active" data-cat="hot" role="tab" aria-selected="true">☕ Caliente</button>
+        <button class="tab-btn" data-cat="iced" role="tab" aria-selected="false">🧊 Helado</button>
+        <button class="tab-btn" data-cat="desserts" role="tab" aria-selected="false">🍰 Postres</button>
+        <button class="tab-btn" data-cat="food" role="tab" aria-selected="false">🥐 Comidas</button>
+      </nav>
+
+      <div class="view-toggle">
+        <button id="view-3d" class="view-btn is-active" type="button">Vista 3D</button>
+        <button id="view-grid" class="view-btn" type="button">Lista</button>
+        <span id="counter" class="counter">1 / 12</span>
+      </div>
+    </section>
+
+    <section id="stage-wrap" class="stage-wrap">
+      <div id="stage-3d" class="stage-3d">
+        <div id="carousel" class="carousel-3d"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button id="btn-prev" class="nav-btn" type="button" aria-label="Anterior">← Anterior</button>
+        <div class="dots-wrap">
+          <div id="dots" class="dots"></div>
+          <span class="hint">Desliza o toca la tarjeta para girarla en 3D</span>
+        </div>
+        <button id="btn-next" class="nav-btn" type="button" aria-label="Siguiente">Siguiente →</button>
+      </div>
+    </section>
+
+    <section id="grid-wrap" class="grid-wrap hidden"></section>
+
+    <footer class="footer">
+      Café Matruska · Precios en MXN · Pregunta en barra por tu leche favorita
+    </footer>
+  </main>
+
+  <script>
+    const HOT_ITEMS = [
+      {
+        name: 'Matcha', price: '$80', size: '300 ml', intensity: 3, badge: 'Caliente',
+        desc: 'Té verde matcha ceremonial batido con leche cremosa.',
+        notes: 'Herbal fresco · Final dulce',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #22c55e 0%, #15803d 100%)',
+        bgBack: 'linear-gradient(145deg, #16a34a 0%, #14532d 100%)',
+        accent: '#4ade80', drinkColor: '#4d7c0f', foamColor: '#ecfccb'
+      },
+      {
+        name: 'Lavanda', price: '$70', size: '300 ml', intensity: 2, badge: 'Caliente',
+        desc: 'Notas florales delicadas con espresso suave.',
+        notes: 'Lavanda aromática · Final sedoso',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #a855f7 0%, #6d28d9 100%)',
+        bgBack: 'linear-gradient(145deg, #9333ea 0%, #4c1d95 100%)',
+        accent: '#d8b4fe', drinkColor: '#6d28d9', foamColor: '#f3e8ff'
+      },
+      {
+        name: 'Vainilla Francesa', price: '$70', size: '300 ml', intensity: 2, badge: 'Caliente',
+        desc: 'Suave y aromático con vainilla francesa.',
+        notes: 'Vainilla cremosa · Dulce balanceado',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #f59e0b 0%, #b45309 100%)',
+        bgBack: 'linear-gradient(145deg, #d97706 0%, #78350f 100%)',
+        accent: '#fde68a', drinkColor: '#92400e', foamColor: '#fef3c7'
+      },
+      {
+        name: 'Avellana', price: '$70', size: '300 ml', intensity: 3, badge: 'Caliente',
+        desc: 'Tostado cálido con crema de avellana.',
+        notes: 'Avellana tostada · Cacao ligero',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #c2783e 0%, #7c3f18 100%)',
+        bgBack: 'linear-gradient(145deg, #9a5526 0%, #5c2a0c 100%)',
+        accent: '#fdba74', drinkColor: '#5c2d16', foamColor: '#ffedd5'
+      },
+      {
+        name: 'Caramelo', price: '$70', size: '300 ml', intensity: 3, badge: 'Caliente',
+        desc: 'Espresso balanceado con caramelo dorado.',
+        notes: 'Caramelo mantecoso · Nuez',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #f97316 0%, #c2410c 100%)',
+        bgBack: 'linear-gradient(145deg, #ea580c 0%, #7c2d12 100%)',
+        accent: '#fed7aa', drinkColor: '#7c2d12', foamColor: '#ffedd5'
+      },
+      {
+        name: 'Coco', price: '$70', size: '300 ml', intensity: 2, badge: 'Caliente',
+        desc: 'Toque tropical cremoso con café recién hecho.',
+        notes: 'Coco suave · Dulce natural',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #06b6d4 0%, #0e7490 100%)',
+        bgBack: 'linear-gradient(145deg, #0891b2 0%, #155e75 100%)',
+        accent: '#a5f3fc', drinkColor: '#854d0e', foamColor: '#f8fafc'
+      },
+      {
+        name: 'Café Americano', price: '$50', size: '300 ml', intensity: 4, badge: 'Clásico',
+        desc: 'Espresso doble alargado en agua caliente.',
+        notes: 'Tostado intenso · Cacao amargo',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Sin leche (opcional entera, deslactosada o almendra)',
+        bg: 'linear-gradient(145deg, #64748b 0%, #1e293b 100%)',
+        bgBack: 'linear-gradient(145deg, #475569 0%, #0f172a 100%)',
+        accent: '#cbd5e1', drinkColor: '#2c1810', foamColor: '#a67b5b'
+      },
+      {
+        name: 'Chocolate', price: '$60', size: '300 ml', intensity: 2, badge: 'Caliente',
+        desc: 'Clásico chocolate caliente cremoso y reconfortante.',
+        notes: 'Cacao dulce · Final suave',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #d97757 0%, #7f1d1d 100%)',
+        bgBack: 'linear-gradient(145deg, #b45309 0%, #450a0a 100%)',
+        accent: '#fecaca', drinkColor: '#4e2817', foamColor: '#f5e6d3'
+      },
+      {
+        name: 'Chocolate Artesanal', price: '$80', size: '300 ml', intensity: 4, badge: 'Especial',
+        desc: 'Chocolate artesanal fundido con notas de canela.',
+        notes: 'Cacao intenso · Especias cálidas',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #b91c1c 0%, #450a0a 100%)',
+        bgBack: 'linear-gradient(145deg, #991b1b 0%, #2a0a0a 100%)',
+        accent: '#fca5a5', drinkColor: '#3d1c10', foamColor: '#e8d3be'
+      },
+      {
+        name: 'Moka', price: '$80', size: '300 ml', intensity: 4, badge: 'Caliente',
+        desc: 'Espresso balanceado con chocolate caliente.',
+        notes: 'Café tostado · Chocolate semiamargo',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #e11d48 0%, #881337 100%)',
+        bgBack: 'linear-gradient(145deg, #be123c 0%, #4c0519 100%)',
+        accent: '#fda4af', drinkColor: '#47251b', foamColor: '#ffe4e6'
+      },
+      {
+        name: 'Tisanas', price: '$80', size: '300 ml', intensity: 1, badge: 'Frutal',
+        desc: 'Infusión aromática de frutos rojos y flores.',
+        notes: 'Frutos del bosque · Cítrico suave',
+        extraLabel: 'Base',
+        extra: 'Infusión natural sin cafeína',
+        bg: 'linear-gradient(145deg, #ec4899 0%, #9d174d 100%)',
+        bgBack: 'linear-gradient(145deg, #db2777 0%, #831843 100%)',
+        accent: '#fbcfe8', drinkColor: '#be123c', foamColor: '#fce7f3'
+      },
+      {
+        name: 'Chai', price: '$80', size: '300 ml', intensity: 3, badge: 'Especiado',
+        desc: 'Té negro con canela, cardamomo, jengibre y clavo.',
+        notes: 'Especias aromáticas · Dulce cálido',
+        extraLabel: 'Leche / Opciones',
+        extra: 'Entera, deslactosada o de almendra',
+        bg: 'linear-gradient(145deg, #eab308 0%, #a16207 100%)',
+        bgBack: 'linear-gradient(145deg, #ca8a04 0%, #713f12 100%)',
+        accent: '#fef08a', drinkColor: '#9a5b13', foamColor: '#fef9c3'
+      }
+    ];
+
+    const ICED_DESCS = {
+      'Matcha': 'Matcha ceremonial frío sobre hielo con leche cremosa.',
+      'Lavanda': 'Notas florales de lavanda con espresso frío y hielo.',
+      'Vainilla Francesa': 'Vainilla francesa fría con espresso suave y leche.',
+      'Avellana': 'Toque tostado de avellana servido bien frío.',
+      'Caramelo': 'Capas heladas de espresso, leche y caramelo dorado.',
+      'Coco': 'Refrescante toque tropical de coco con café frío.',
+      'Café Americano': 'Espresso doble sobre agua fría y hielo cristalino.',
+      'Chocolate': 'Clásico chocolate cremoso servido frío sobre hielo.',
+      'Chocolate Artesanal': 'Chocolate artesanal intenso con hielo y canela.',
+      'Moka': 'Espresso frío mezclado con chocolate semiamargo.',
+      'Tisanas': 'Infusión fría de frutos rojos y flores con hielo.',
+      'Chai': 'Té chai especiado servido frío con leche cremosa.'
+    };
+
+    const MENU = {
+      hot: HOT_ITEMS,
+      iced: HOT_ITEMS.map((item) => ({
+        ...item,
+        price: '$80',
+        size: '355 ml',
+        badge: 'Fría',
+        desc: ICED_DESCS[item.name] || item.desc
+      })),
+      desserts: [
+        {
+          name: 'Pastel de Chocolate', price: '$65', size: 'Rebanada', intensity: 4, badge: 'Postre', icon: 'cake',
+          desc: 'Bizcocho esponjoso cubierto con betún de cacao.',
+          notes: 'Cacao intenso · Textura húmeda',
+          extraLabel: 'Sugerencia',
+          extra: 'Ideal con Americano o Lavanda',
+          bg: 'linear-gradient(145deg, #9a3412 0%, #431407 100%)',
+          bgBack: 'linear-gradient(145deg, #7c2d12 0%, #2a0a04 100%)'
+        },
+        {
+          name: 'Pay de Queso', price: '$65', size: 'Rebanada', intensity: 2, badge: 'Postre', icon: 'cheesecake',
+          desc: 'Cremoso pay de queso sobre base crujiente de galleta.',
+          notes: 'Queso crema · Vainilla y galleta',
+          extraLabel: 'Sugerencia',
+          extra: 'Ideal con Matcha o Tisanas',
+          bg: 'linear-gradient(145deg, #fbbf24 0%, #b45309 100%)',
+          bgBack: 'linear-gradient(145deg, #f59e0b 0%, #78350f 100%)'
+        },
+        {
+          name: 'Galletas', price: '$15', size: 'Pieza', intensity: 2, badge: 'Postre', icon: 'cookie',
+          desc: 'Recién horneadas con chispas de chocolate.',
+          notes: 'Mantequilla dorada · Chispas de cacao',
+          extraLabel: 'Sugerencia',
+          extra: 'Perfecta para acompañar tu café',
+          bg: 'linear-gradient(145deg, #ea580c 0%, #9a3412 100%)',
+          bgBack: 'linear-gradient(145deg, #c2410c 0%, #7c2d12 100%)'
+        },
+        {
+          name: 'Panqué de Zanahoria', price: '$15', size: 'Pieza', intensity: 3, badge: 'Postre', icon: 'carrot',
+          desc: 'Suave panqué casero con toque de canela y especias.',
+          notes: 'Zanahoria fresca · Canela dulce',
+          extraLabel: 'Sugerencia',
+          extra: 'Delicioso con Chai o Vainilla Francesa',
+          bg: 'linear-gradient(145deg, #f97316 0%, #b45309 100%)',
+          bgBack: 'linear-gradient(145deg, #ea580c 0%, #78350f 100%)'
+        }
+      ],
+      food: [
+        {
+          name: 'Bagel de Jamón con Queso', price: '$65', size: 'Pieza', intensity: 3, badge: 'Comida', icon: 'bagel',
+          desc: 'Bagel calientito relleno de jamón y queso derretido.',
+          notes: 'Pan dorado · Jamón y queso fundido',
+          extraLabel: 'Servicio',
+          extra: 'Preparado al momento',
+          bg: 'linear-gradient(145deg, #0d9488 0%, #115e59 100%)',
+          bgBack: 'linear-gradient(145deg, #0f766e 0%, #134e4a 100%)'
+        },
+        {
+          name: 'Croissant de Jamón con Queso', price: '$65', size: 'Pieza', intensity: 3, badge: 'Comida', icon: 'croissant',
+          desc: 'Hojaldre crujiente con jamón y queso gratinado.',
+          notes: 'Mantequilla · Relleno tibio y cremoso',
+          extraLabel: 'Servicio',
+          extra: 'Preparado al momento',
+          bg: 'linear-gradient(145deg, #d97706 0%, #7c2d12 100%)',
+          bgBack: 'linear-gradient(145deg, #b45309 0%, #431407 100%)'
+        }
+      ]
+    };
+
+    const FOOT_LABEL = {
+      hot: 'Servido caliente',
+      iced: 'Servido frío',
+      desserts: 'Repostería del día',
+      food: 'Hecho al momento'
+    };
+
+    const RATING_LABEL = {
+      hot: 'Intensidad',
+      iced: 'Intensidad',
+      desserts: 'Dulzura',
+      food: 'Sustancia'
+    };
+
+    let currentCategory = 'hot';
+    let currentIndex = 0;
+    let flippedIndex = null;
+    let viewMode = '3d';
+
+    const carouselEl = document.getElementById('carousel');
+    const stageWrapEl = document.getElementById('stage-wrap');
+    const stage3dEl = document.getElementById('stage-3d');
+    const gridWrapEl = document.getElementById('grid-wrap');
+    const dotsEl = document.getElementById('dots');
+    const counterEl = document.getElementById('counter');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const view3dBtn = document.getElementById('view-3d');
+    const viewGridBtn = document.getElementById('view-grid');
+
+    function itemSvg(item, category) {
+      if (category === 'hot') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <path class="steam-line" d="M46 28 C42 20, 50 16, 46 8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <path class="steam-line steam-2" d="M60 26 C56 18, 64 14, 60 6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.82"/>
+            <path class="steam-line steam-3" d="M74 28 C70 20, 78 16, 74 8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <ellipse cx="60" cy="86" rx="34" ry="7" fill="rgba(0,0,0,0.22)"/>
+            <path d="M84 44 C99 44, 99 66, 82 66" stroke="rgba(255,255,255,0.9)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+            <path d="M32 36 L88 36 L82 78 C81 84, 73 86, 60 86 C47 86, 39 84, 38 78 Z" fill="rgba(255,255,255,0.92)" stroke="rgba(255,255,255,0.95)" stroke-width="1.5"/>
+            <path d="M36 42 L84 42 L80 75 C79 80, 72 82, 60 82 C48 82, 41 80, 40 75 Z" fill="${item.drinkColor}" opacity="0.9"/>
+            <ellipse cx="60" cy="36" rx="28" ry="6.5" fill="${item.foamColor}" stroke="rgba(255,255,255,0.8)" stroke-width="1.2"/>
+            <ellipse cx="56" cy="35" rx="14" ry="2.8" fill="${item.accent}" opacity="0.45"/>
+          </svg>
+        `;
+      }
+      if (category === 'iced') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="88" rx="28" ry="6" fill="rgba(0,0,0,0.22)"/>
+            <path d="M68 30 L76 6" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.95"/>
+            <path d="M36 28 L84 28 L77 83 C76 86, 69 88, 60 88 C51 88, 44 86, 43 83 Z" fill="rgba(255,255,255,0.26)" stroke="rgba(255,255,255,0.88)" stroke-width="2"/>
+            <path d="M40 44 L80 44 L75 81 C74 83, 68 85, 60 85 C52 85, 46 83, 45 81 Z" fill="${item.drinkColor}" opacity="0.9"/>
+            <path d="M38 30 L82 30 L80 46 L40 46 Z" fill="${item.foamColor}" opacity="0.88"/>
+            <rect class="ice-float" x="45" y="34" width="12" height="11" rx="2.5" fill="#ffffff" opacity="0.72" transform="rotate(-12 51 39)"/>
+            <rect class="ice-float ice-2" x="62" y="38" width="11" height="10" rx="2.5" fill="#ffffff" opacity="0.65" transform="rotate(14 67 43)"/>
+            <ellipse cx="60" cy="28" rx="24" ry="4.5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      if (item.icon === 'cake') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="84" rx="40" ry="7" fill="rgba(0,0,0,0.24)"/>
+            <polygon points="24,48 94,48 94,78 24,78" fill="#5c2d16" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+            <rect x="24" y="61" width="70" height="6" fill="#d6a074"/>
+            <path d="M22,48 L58,24 L96,48 L96,53 C90,58 82,52 75,56 C67,60 60,52 52,56 C44,60 34,53 22,55 Z" fill="#3a190a" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>
+            <circle cx="58" cy="24" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+        `;
+      }
+      if (item.icon === 'cheesecake') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="84" rx="40" ry="7" fill="rgba(0,0,0,0.22)"/>
+            <polygon points="24,52 94,52 94,74 24,74" fill="#fffbeb" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>
+            <polygon points="24,52 58,28 94,52" fill="#fef3c7" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/>
+            <rect x="24" y="72" width="70" height="8" rx="2" fill="#b45309"/>
+            <circle cx="55" cy="36" r="5" fill="#e11d48"/>
+            <circle cx="65" cy="40" r="4" fill="#be123c"/>
+          </svg>
+        `;
+      }
+      if (item.icon === 'cookie') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="85" rx="34" ry="7" fill="rgba(0,0,0,0.22)"/>
+            <circle cx="50" cy="56" r="24" fill="#f5c07a" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+            <circle cx="74" cy="46" r="19" fill="#e5a659" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+            <circle cx="42" cy="48" r="3.5" fill="#4e2817"/>
+            <circle cx="56" cy="58" r="4" fill="#4e2817"/>
+            <circle cx="44" cy="67" r="3" fill="#4e2817"/>
+            <circle cx="72" cy="39" r="3" fill="#4e2817"/>
+            <circle cx="80" cy="51" r="3.2" fill="#4e2817"/>
+          </svg>
+        `;
+      }
+      if (item.icon === 'carrot') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="84" rx="38" ry="7" fill="rgba(0,0,0,0.22)"/>
+            <path d="M28,76 L28,48 C28,32 92,32 92,48 L92,76 Z" fill="#d97706" stroke="rgba(255,255,255,0.88)" stroke-width="2"/>
+            <path d="M28,48 C34,36 86,36 92,48 C82,53 72,46 60,52 C48,57 38,46 28,48 Z" fill="#fff7ed"/>
+            <circle cx="44" cy="62" r="2.6" fill="#ea580c"/>
+            <circle cx="62" cy="68" r="2.8" fill="#ea580c"/>
+            <circle cx="76" cy="60" r="2.4" fill="#ea580c"/>
+          </svg>
+        `;
+      }
+      if (item.icon === 'bagel') {
+        return `
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="84" rx="38" ry="7" fill="rgba(0,0,0,0.22)"/>
+            <ellipse cx="60" cy="66" rx="35" ry="15" fill="#d99b52" stroke="rgba(255,255,255,0.82)" stroke-width="1.8"/>
+            <path d="M27,57 C38,63 82,63 93,57 L91,63 C76,70 44,70 29,63 Z" fill="#fb7185"/>
+            <path d="M28,53 L92,53 L87,60 L60,64 L33,59 Z" fill="#fde047"/>
+            <ellipse cx="60" cy="45" rx="35" ry="16" fill="#eab366" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>
+            <ellipse cx="60" cy="44" rx="11" ry="5" fill="rgba(0,0,0,0.24)"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 120 100" aria-hidden="true">
+          <ellipse cx="60" cy="82" rx="40" ry="7" fill="rgba(0,0,0,0.22)"/>
+          <path d="M20,66 C22,38 50,28 60,28 C70,28 98,38 100,66 C94,74 84,72 80,62 C74,68 66,68 60,62 C54,68 46,68 40,62 C36,72 26,74 20,66 Z" fill="#f59e0b" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>
+          <path d="M28,58 C44,64 76,64 92,58 L90,63 C74,68 46,68 30,63 Z" fill="#fb7185"/>
+          <path d="M31,54 C46,59 74,59 89,54 L87,59 C72,63 48,63 33,59 Z" fill="#fde047"/>
+          <path d="M46,32 C44,44 46,52 46,58" stroke="rgba(124,45,18,0.45)" stroke-width="2.5" fill="none"/>
+          <path d="M74,32 C76,44 74,52 74,58" stroke="rgba(124,45,18,0.45)" stroke-width="2.5" fill="none"/>
+        </svg>
+      `;
+    }
+
+    function renderIntensity(level) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span style="background:${i <= level ? '#fff' : 'rgba(255,255,255,0.28)'}"></span>`;
+      }
+      return html;
+    }
+
+    function buildCarousel() {
+      const items = MENU[currentCategory];
+      carouselEl.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'card-slot';
+        slot.innerHTML = `
+          <div class="card-tilt">
+            <div class="card-flipper">
+              <div class="card-face" style="background:${item.bg}">
+                <div class="glow-orb"></div>
+                <div class="card-top layer-pop-sm">
+                  <span class="badge">${item.badge}</span>
+                  <span class="size">${item.size}</span>
+                </div>
+                <div class="icon-wrap layer-pop">${itemSvg(item, currentCategory)}</div>
+                <div class="card-info layer-pop-sm">
+                  <div class="title-row">
+                    <h3 class="card-title">${item.name}</h3>
+                    <span class="price-pill">${item.price} MXN</span>
+                  </div>
+                  <p class="card-desc">${item.desc}</p>
+                </div>
+                <div class="card-sheen"></div>
+              </div>
+
+              <div class="card-face card-back" style="background:${item.bgBack}">
+                <div class="glow-orb"></div>
+                <div class="back-body">
+                  <div class="back-head">
+                    <h3 class="card-title">${item.name}</h3>
+                    <span class="price-pill">${item.price} MXN</span>
+                  </div>
+                  <div>
+                    <div class="detail-label">Notas</div>
+                    <div class="detail-value">${item.notes}</div>
+                  </div>
+                  <div>
+                    <div class="detail-label">${item.extraLabel}</div>
+                    <div class="detail-value">${item.extra}</div>
+                  </div>
+                  <div class="intensity-row">
+                    <span class="detail-label" style="margin:0">${RATING_LABEL[currentCategory]}</span>
+                    <span class="dot-meter">${renderIntensity(item.intensity)}</span>
+                  </div>
+                </div>
+                <div class="back-foot">
+                  <span style="opacity:0.86">${FOOT_LABEL[currentCategory]}</span>
+                  <strong>Volver ↺</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        slot.addEventListener('click', () => {
+          if (idx === currentIndex) {
+            flippedIndex = flippedIndex === idx ? null : idx;
+            updateTransforms();
+          } else {
+            currentIndex = idx;
+            flippedIndex = null;
+            updateTransforms();
+          }
+        });
+
+        slot.addEventListener('mousemove', (e) => {
+          if (idx !== currentIndex) return;
+          const rect = slot.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const tilt = slot.querySelector('.card-tilt');
+          tilt.style.transform = `rotateX(${((0.5 - py) * 14).toFixed(1)}deg) rotateY(${((px - 0.5) * 16).toFixed(1)}deg)`;
+          const sheen = slot.querySelector('.card-sheen');
+          sheen.style.setProperty('--mx', `${(px * 100).toFixed(0)}%`);
+          sheen.style.setProperty('--my', `${(py * 100).toFixed(0)}%`);
+        });
+
+        slot.addEventListener('mouseleave', () => {
+          slot.querySelector('.card-tilt').style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        carouselEl.appendChild(slot);
+      });
+
+      buildDots();
+      updateTransforms();
+    }
+
+    function buildGrid() {
+      const items = MENU[currentCategory];
+      gridWrapEl.innerHTML = items.map((item) => `
+        <article class="mini-card" style="background:${item.bg}">
+          <div class="glow-orb"></div>
+          <div class="mini-top">
+            <h3>${item.name}</h3>
+            <span class="price-pill">${item.price}</span>
+          </div>
+          <p>${item.desc}</p>
+          <div class="mini-meta">${item.size} · ${item.extra}</div>
+        </article>
+      `).join('');
+    }
+
+    function buildDots() {
+      const items = MENU[currentCategory];
+      dotsEl.innerHTML = '';
+      items.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Ver opción ${idx + 1}`);
+        dot.addEventListener('click', () => {
+          currentIndex = idx;
+          flippedIndex = null;
+          updateTransforms();
+        });
+        dotsEl.appendChild(dot);
+      });
+    }
+
+    function updateTransforms() {
+      const items = MENU[currentCategory];
+      const n = items.length;
+      const slots = carouselEl.querySelectorAll('.card-slot');
+
+      slots.forEach((slot, idx) => {
+        let offset = idx - currentIndex;
+        if (n > 2) {
+          if (offset > n / 2) offset -= n;
+          if (offset < -n / 2) offset += n;
+        }
+        const absOff = Math.abs(offset);
+        const stepX = window.innerWidth <= 520 ? 182 : 206;
+        const tx = offset * stepX;
+        const tz = -absOff * 130;
+        const ry = -offset * 28;
+        const scale = Math.max(0.74, 1 - absOff * 0.14);
+
+        slot.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`;
+        slot.style.zIndex = String(20 - absOff);
+        slot.style.opacity = absOff === 0 ? '1' : absOff === 1 ? '0.82' : absOff === 2 ? '0.28' : '0';
+        slot.style.pointerEvents = absOff <= 2 ? 'auto' : 'none';
+        slot.classList.toggle('is-active', absOff === 0);
+
+        const flipper = slot.querySelector('.card-flipper');
+        flipper.classList.toggle('is-flipped', flippedIndex === idx && absOff === 0);
+      });
+
+      [...dotsEl.children].forEach((dot, idx) => {
+        dot.style.width = idx === currentIndex ? '20px' : '8px';
+        dot.style.background = idx === currentIndex ? items[idx].bg : 'rgba(255,255,255,0.28)';
+      });
+
+      counterEl.textContent = viewMode === '3d' ? `${currentIndex + 1} / ${n}` : `${n} items`;
+    }
+
+    function render() {
+      tabBtns.forEach((btn) => {
+        const active = btn.dataset.cat === currentCategory;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      view3dBtn.classList.toggle('is-active', viewMode === '3d');
+      viewGridBtn.classList.toggle('is-active', viewMode === 'grid');
+      stageWrapEl.classList.toggle('hidden', viewMode !== '3d');
+      gridWrapEl.classList.toggle('hidden', viewMode !== 'grid');
+
+      buildCarousel();
+      buildGrid();
+    }
+
+    function goNext() {
+      const n = MENU[currentCategory].length;
+      currentIndex = (currentIndex + 1) % n;
+      flippedIndex = null;
+      updateTransforms();
+    }
+
+    function goPrev() {
+      const n = MENU[currentCategory].length;
+      currentIndex = (currentIndex - 1 + n) % n;
+      flippedIndex = null;
+      updateTransforms();
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (currentCategory === btn.dataset.cat) return;
+        currentCategory = btn.dataset.cat;
+        currentIndex = 0;
+        flippedIndex = null;
+        render();
+      });
+    });
+
+    view3dBtn.addEventListener('click', () => {
+      viewMode = '3d';
+      render();
+    });
+    viewGridBtn.addEventListener('click', () => {
+      viewMode = 'grid';
+      render();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', goPrev);
+    document.getElementById('btn-next').addEventListener('click', goNext);
+
+    // Touch swipe support
+    let touchStartX = 0;
+    let touchEndX = 0;
+    stage3dEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    stage3dEl.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 42) {
+        if (diff < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', updateTransforms);
+    render();
+  </script>
+</body>
+</html>
