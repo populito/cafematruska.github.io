@@ -1,0 +1,16 @@
+{
+  "name": "Café Matruska — Menú",
+  "short_name": "Café Matruska",
+  "description": "Por el gusto de un buen café. Menú interactivo en 3D.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1a1412",
+  "theme_color": "#2c1e16",
+  "icons": [
+    {
+      "src": "logo-cafe-matruska.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
